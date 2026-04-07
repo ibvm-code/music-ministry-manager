@@ -1,0 +1,39 @@
+# Rust
+**/target
+*.pdb
+*.exe
+
+# Node.js
+**/node_modules
+**/dist
+**/dist-ssr
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.tsbuildinfo
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Databases
+*.db
+*.db-journal
+
+# Local storage and uploads
+/storage/*
+!/storage/.gitkeep
+/storage/audio/*
+!/storage/audio/.gitkeep
+
+# IDEs and OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*.swo
+
+# Gemini
+.gemini/

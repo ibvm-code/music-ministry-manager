@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}{{ detail.service.name }} - IBVM Music{% endblock %}
+
+{% block content %}
+    <h1>{{ detail.service.name }}</h1>
+    <p><strong>Data:</strong> {{ detail.service.date_time.format("%d/%m/%Y %H:%M") }}</p>
+    <p>{% if let Some(desc) = detail.service.description %}{{ desc }}{% endif %}</p>
+
+    <div class="card">
+        <h2>Escala de Músicos</h2>
+        {% for entry in detail.lineup %}
+        <div class="lineup-item">
+            <span><strong>{{ entry.instrument_name }}:</strong></span>
+            <span>{{ entry.musician_name }}</span>
+        </div>
+        {% else %}
+        <p>Nenhum músico escalado ainda.</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>Repertório</h2>
+        {% for entry in detail.repertoire %}
+        <div class="repertoire-item">
+            <div>
+                <strong>{{ entry.display_order }}. {{ entry.song_title }}</strong>
+            </div>
+            <div>
+                <a href="{{ entry.dropbox_link }}" target="_blank" class="btn" style="background-color: #27ae60; font-size: 0.8rem;">Arquivos/Cifras</a>
+            </div>
+        </div>
+        {% else %}
+        <p>Nenhuma música no repertório ainda.</p>
+        {% endfor %}
+    </div>
+{% endblock %}
+
+{% block footer %}
+    <div id="playlist-player" class="player-container" style="display: none;">
+        <div class="player-info">
+            <span id="current-track-title">Carregando...</span>
+            <div id="player-error" style="color: #ff7675; font-size: 0.8rem; display: none; margin-top: 5px;">Erro ao carregar o áudio.</div>
+        </div>
+        <div class="player-controls">
+            <button class="player-btn" onclick="prevTrack()" title="Anterior">&#9194;</button>
+            <button class="player-btn" id="play-pause-btn" onclick="togglePlay()" title="Play/Pause">&#9658;</button>
+            <button class="player-btn" onclick="nextTrack()" title="Próxima">&#9193;</button>
+        </div>
+        <audio id="main-audio-element" style="display:none;"></audio>
+    </div>
+
+    <script>
+        // Função aprimorada para converter links do Dropbox
+        function fixDropboxLink(url) {
+            if (!url) return "";
+            let fixed = url.trim();
+            
+            // Unescape HTML entities (like &amp; to &) if they came from the template
+            const txt = document.createElement("textarea");
+            txt.innerHTML = fixed;
+            fixed = txt.value;
+
+            if (fixed.includes("dropbox.com")) {
+                try {
+                    // Tenta usar a API de URL para manipular parâmetros sem quebrar o rlkey
+                    let u = new URL(fixed);
+                    u.searchParams.set("raw", "1");
+                    u.searchParams.delete("dl");
+                    // Algumas vezes o www.dropbox.com funciona melhor com raw=1
+                    // outras vezes dl.dropboxusercontent.com é necessário.
+                    // Vamos tentar manter o domínio original primeiro com raw=1.
+                    fixed = u.toString();
+                } catch (e) {
+                    console.error("Erro ao processar URL:", e);
+                }
+            }
+            return fixed;
+        }
+
+        const rawRepertoire = [
+            {% for entry in detail.repertoire %}
+            {
+                title: "{{ entry.song_title|escape }}",
+                audio: "{{ entry.audio_link|escape }}"
+            },
+            {% endfor %}
+        ];
+
+        const validTracks = rawRepertoire
+            .map(t => ({ ...t, audio: fixDropboxLink(t.audio) }))
+            .filter(t => t.audio && t.audio !== "");
+
+        console.log("Playlist carregada:", validTracks);
+
+        let currentIndex = 0;
+        const player = document.getElementById('main-audio-element');
+        const playBtn = document.getElementById('play-pause-btn');
+        const titleDisplay = document.getElementById('current-track-title');
+        const container = document.getElementById('playlist-player');
+        const errorDisplay = document.getElementById('player-error');
+
+        if (validTracks.length > 0) {
+            container.style.display = 'block';
+            loadTrack(0);
+        }
+
+        function loadTrack(index) {
+            errorDisplay.style.display = 'none';
+            currentIndex = index;
+            player.src = validTracks[currentIndex].audio;
+            titleDisplay.innerText = `Tocando: ${validTracks[currentIndex].title}`;
+            player.load();
+        }
+
+        function togglePlay() {
+            if (player.paused) {
+                player.play().then(() => {
+                    playBtn.innerHTML = '&#10074;&#10074;';
+                }).catch(err => {
+                    console.error("Erro ao reproduzir:", err);
+                    errorDisplay.style.display = 'block';
+                    errorDisplay.innerText = "Erro: Clique no play novamente ou verifique se o link do Dropbox permite acesso público.";
+                });
+            } else {
+                player.pause();
+                playBtn.innerHTML = '&#9658;';
+            }
+        }
+
+        function nextTrack() {
+            if (currentIndex < validTracks.length - 1) {
+                loadTrack(currentIndex + 1);
+                togglePlay();
+            }
+        }
+
+        function prevTrack() {
+            if (currentIndex > 0) {
+                loadTrack(currentIndex - 1);
+                togglePlay();
+            }
+        }
+
+        player.onended = () => {
+            if (currentIndex < validTracks.length - 1) {
+                nextTrack();
+            } else {
+                playBtn.innerHTML = '&#9658;';
+            }
+        };
+
+        player.onerror = (e) => {
+            console.error("Erro no áudio:", e);
+            errorDisplay.style.display = 'block';
+            errorDisplay.innerText = "Não foi possível carregar este áudio. Verifique se o link está correto.";
+        };
+    </script>
+{% endblock %}

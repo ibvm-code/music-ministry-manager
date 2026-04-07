@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Services - IBVM Music{% endblock %}
+
+{% block content %}
+    <h1>Upcoming Services</h1>
+    {% for service in services %}
+    <div class="card">
+        <h3>{{ service.name }}</h3>
+        <p><strong>Date:</strong> {{ service.date_time.format("%d/%m/%Y %H:%M") }}</p>
+        <p>{% if let Some(desc) = service.description %}{{ desc }}{% endif %}</p>
+        <a href="/services/{{ service.id }}" class="btn">View Lineup & Repertoire</a>
+    </div>
+    {% else %}
+    <p>No services scheduled yet.</p>
+    {% endfor %}
+{% endblock %}

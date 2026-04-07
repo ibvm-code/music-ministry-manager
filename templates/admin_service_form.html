@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Novo Culto - IBVM Music{% endblock %}
+
+{% block content %}
+    <h1>Novo Culto</h1>
+    <div class="card">
+        <form action="/admin/services/new" method="post" id="service-form">
+            <div style="margin-bottom: 1rem;">
+                <label>Nome do Culto:</label><br>
+                <input type="text" name="name" required style="width: 100%; padding: 0.5rem;" placeholder="Ex: Culto de Domingo - Manhã">
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <label>Data e Hora:</label><br>
+                <input type="datetime-local" name="date_time" required style="width: 100%; padding: 0.5rem;">
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <label>Descrição:</label><br>
+                <textarea name="description" style="width: 100%; padding: 0.5rem; height: 100px;"></textarea>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <h3>Escala de Músicos</h3>
+                <div id="lineup-container">
+                    <div class="lineup-row" style="display: flex; gap: 1rem; margin-bottom: 0.5rem; align-items: center;">
+                        <input type="text" name="musicians" list="musician-list" placeholder="Nome do Músico" style="flex: 1; padding: 0.5rem;">
+                        <input type="text" name="instruments" list="instrument-list" placeholder="Instrumento" style="flex: 1; padding: 0.5rem;">
+                        <button type="button" onclick="removeRow(this)" class="btn" style="background-color: #e74c3c;">X</button>
+                    </div>
+                </div>
+                <button type="button" onclick="addLineupRow()" class="btn" style="background-color: #2ecc71;">+ Adicionar Músico</button>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <h3>Repertório</h3>
+                <div id="repertoire-container">
+                    <div class="repertoire-row" style="background: #f9f9f9; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <div style="margin-bottom: 0.5rem;">
+                            <label>Nome da Música:</label>
+                            <input type="text" name="song_titles" list="song-list" placeholder="Título da Música" style="width: 100%; padding: 0.5rem; box-sizing: border-box;">
+                        </div>
+                        <div style="display: flex; gap: 1rem;">
+                            <div style="flex: 1;">
+                                <label>Link Dropbox (Cifras/Arquivos):</label>
+                                <input type="text" name="dropbox_links" placeholder="https://www.dropbox.com/..." style="width: 100%; padding: 0.5rem; box-sizing: border-box;">
+                            </div>
+                            <div style="flex: 1;">
+                                <label>Link Áudio (Playlist):</label>
+                                <input type="text" name="audio_links" placeholder="https://.../audio.mp3" style="width: 100%; padding: 0.5rem; box-sizing: border-box;">
+                            </div>
+                        </div>
+                        <button type="button" onclick="removeRow(this)" class="btn" style="background-color: #e74c3c; margin-top: 0.5rem;">Remover Música</button>
+                    </div>
+                </div>
+                <button type="button" onclick="addRepertoireRow()" class="btn" style="background-color: #2ecc71;">+ Adicionar Música</button>
+            </div>
+
+            <button type="submit" class="btn" style="width: 100%; padding: 1rem; font-size: 1.2rem;">Salvar Culto</button>
+        </form>
+    </div>
+
+    <!-- Sugestões -->
+    <datalist id="musician-list">
+        {% for musician in musicians %}
+        <option value="{{ musician.name }}">
+        {% endfor %}
+    </datalist>
+
+    <datalist id="instrument-list">
+        {% for instrument in instruments %}
+        <option value="{{ instrument.name }}">
+        {% endfor %}
+    </datalist>
+
+    <datalist id="song-list">
+        {% for song in songs %}
+        <option value="{{ song.title }}">
+        {% endfor %}
+    </datalist>
+
+    <script>
+        function addLineupRow() {
+            const container = document.getElementById('lineup-container');
+            const row = container.querySelector('.lineup-row').cloneNode(true);
+            row.querySelectorAll('input').forEach(i => i.value = "");
+            container.appendChild(row);
+        }
+
+        function addRepertoireRow() {
+            const container = document.getElementById('repertoire-container');
+            const row = container.querySelector('.repertoire-row').cloneNode(true);
+            row.querySelectorAll('input').forEach(i => i.value = "");
+            container.appendChild(row);
+        }
+
+        function removeRow(btn) {
+            const container = btn.closest('#lineup-container, #repertoire-container');
+            const rows = container.querySelectorAll('.lineup-row, .repertoire-row');
+            if (rows.length > 1) {
+                btn.closest('.lineup-row, .repertoire-row').remove();
+            }
+        }
+    </script>
+{% endblock %}

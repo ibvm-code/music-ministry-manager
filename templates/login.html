@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Login - IBVM Music{% endblock %}
+
+{% block content %}
+    <div class="card" style="max-width: 400px; margin: 2rem auto;">
+        <h1>Login</h1>
+        {% if let Some(err) = error %}
+            <p style="color: red;">{{ err }}</p>
+        {% endif %}
+        <form action="/login" method="post">
+            <div style="margin-bottom: 1rem;">
+                <label>Username:</label><br>
+                <input type="text" name="username" required style="width: 100%; padding: 0.5rem;">
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <label>Senha:</label><br>
+                <input type="password" name="password" required style="width: 100%; padding: 0.5rem;">
+            </div>
+            <button type="submit" class="btn">Entrar</button>
+        </form>
+    </div>
+{% endblock %}

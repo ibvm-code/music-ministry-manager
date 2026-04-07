@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Painel Administrativo - IBVM Music{% endblock %}
+
+{% block content %}
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>Painel Administrativo</h1>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="/admin/musicians" class="btn" style="background-color: #27ae60;">Gerenciar Músicos</a>
+            <a href="/admin/services/new" class="btn">Novo Culto</a>
+            <form action="/logout" method="post" style="display: inline;">
+                <button type="submit" class="btn" style="background-color: #e74c3c;">Sair</button>
+            </form>
+        </div>
+    </div>
+
+    <h2>Gerenciar Cultos</h2>
+    {% for service in services %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h3>{{ service.name }}</h3>
+                <p><strong>Data:</strong> {{ service.date_time.format("%d/%m/%Y %H:%M") }}</p>
+            </div>
+            <div>
+                <a href="/services/{{ service.id }}" class="btn" style="background-color: #7f8c8d;">Ver Público</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p>Nenhum culto cadastrado.</p>
+    {% endfor %}
+{% endblock %}

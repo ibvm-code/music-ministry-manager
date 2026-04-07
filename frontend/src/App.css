@@ -1,0 +1,17 @@
+/* MUI overrides or minor global styles */
+body {
+  background-color: #f8f9fa;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Ensure the audio player is responsive inside MUI containers */
+.player-wrapper .rhap_container {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Smooth transition for hover effects on MUI components */
+.MuiCard-root, .MuiButton-root {
+  transition: all 0.2s ease-in-out !important;
+}
